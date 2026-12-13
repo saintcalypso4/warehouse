@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warehouse — склад ресторана</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app">
+
+    <aside class="side">
+        <div class="brand">
+            <span class="mark">W</span>
+            <span class="brand-text">Warehouse<small>склад ресторана</small></span>
+        </div>
+
+        <nav class="menu">
+            <button type="button" class="menu-btn is-active" data-tab="stock">Склад</button>
+            <button type="button" class="menu-btn" data-tab="supply">Поставки</button>
+            <button type="button" class="menu-btn" data-tab="order">Заказ</button>
+            <button type="button" class="menu-btn" data-tab="analysis">Анализ</button>
+        </nav>
+
+        <div class="side-foot">
+            <button type="button" id="reset-data" class="ghost">Сбросить данные</button>
+            <p class="tiny">Данные хранятся<br>в этом браузере</p>
+        </div>
+    </aside>
+
+    <main class="content">
+
+        <header class="topbar">
+            <div>
+                <h1 id="page-title">Склад</h1>
+                <p id="page-sub" class="sub">Остатки, сроки годности и партии</p>
+            </div>
+            <div class="clock" id="clock">--:--</div>
+        </header>
+
+        <!-- ===================== СКЛАД ===================== -->
+        <section class="tab" id="tab-stock">
+            <div class="kpis">
+                <div class="kpi">
+                    <span class="kpi-label">Позиций на складе</span>
+                    <span class="kpi-value" id="kpi-total">0</span>
+                </div>
+                <div class="kpi kpi-warn">
+                    <span class="kpi-label">Истекают (3 дня)</span>
+                    <span class="kpi-value" id="kpi-soon">0</span>
+                </div>
+                <div class="kpi kpi-bad">
+                    <span class="kpi-label">Просрочено</span>
+                    <span class="kpi-value" id="kpi-expired">0</span>
+                </div>
+                <div class="kpi">
+                    <span class="kpi-label">Партий с остатком</span>
+                    <span class="kpi-value" id="kpi-batches">0</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-head">
+                    <h2>Остатки по продуктам</h2>
+                    <p class="hint">Остаток — сумма партий. «Осталось» считается по самой близкой к истечению партии.</p>
+                </div>
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Продукт</th>
+                        <th class="num">Остаток</th>
+                        <th>Ед.</th>
+                        <th>Ближайший срок</th>
+                        <th>Осталось</th>
+                    </tr>
+                    </thead>
+                    <tbody id="stock-body"></tbody>
+                </table>
+            </div>
+
+            <div class="card">
+                <div class="card-head">
+                    <h2>Партии, которые скоро истекут</h2>
+                    <p class="hint">Именно они должны уходить со склада первыми.</p>
+                </div>
+                <div id="expiring-list" class="expiring"></div>
+            </div>
+                        <div class="card">
+                <div class="card-head">
+                    <h2>Обмен с условным сервером</h2>
+                    <p class="hint">Данные приходят не «из воздуха»: приложение запрашивает их у условного сервера. Вот журнал запросов.</p>
+                </div>
+                <div id="net-log"></div>
+            </div>
+        </section>
+
+        <!-- ===================== ПОСТАВКИ ===================== -->
+        <section class="tab" id="tab-supply" hidden>
+            <div class="card">
+                <div class="card-head">
+                    <h2>Новая поставка</h2>
+                    <p class="hint">Каждая строка — отдельная партия со своим сроком годности.</p>
+                </div>
+
+                <form id="supply-form" autocomplete="off">
+                    <label class="field">
+                        <span>Номер поставки</span>
+                        <input id="supply-number" type="text" placeholder="П-003">
+                    </label>
+
+                    <div class="lines-head">
+                        <span>Продукт</span>
+                        <span>Количество</span>
+                        <span>Срок годности</span>
+                        <span></span>
+                    </div>
+                    <div id="supply-lines" class="lines"></div>
+
+                    <div class="actions">
+                        <button type="button" id="add-line" class="ghost">+ Добавить строку</button>
+                        <button type="submit" class="primary">Сохранить поставку</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card">
+                <div class="card-head"><h2>История поставок</h2></div>
+                <div id="supply-history"></div>
+            </div>
+        </section>
+
+        <!-- ===================== ЗАКАЗ ===================== -->
+        <section class="tab" id="tab-order" hidden>
+            <div class="card">
+                <div class="card-head">
+                    <h2>Новый заказ</h2>
+                    <p class="hint">Укажи количество порций. Программа проверит состав и спишет продукты по FEFO.</p>
+                </div>
+
+                <form id="order-form" autocomplete="off">
+                    <div class="lines-head">
+                        <span>Блюдо</span>
+                        <span>Порций</span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                    <div id="order-lines" class="lines"></div>
+
+                    <div class="actions">
+                        <button type="button" id="add-order-line" class="ghost">+ Добавить блюдо</button>
+                        <button type="submit" class="primary">Оформить заказ</button>
+                    </div>
+                </form>
+
+                <div id="order-result" class="result" hidden></div>
+            </div>
+
+            <div class="card">
+                <div class="card-head"><h2>Последние заказы</h2></div>
+                <div id="order-history"></div>
+            </div>
+        </section>
+
+        <!-- ===================== АНАЛИЗ ===================== -->
+        <section class="tab" id="tab-analysis" hidden>
+            <div class="card">
+                <div class="card-head">
+                    <h2>Стоп-лист</h2>
+                    <p class="hint">Блюдо попадает сюда, если хотя бы одного ингредиента не хватает даже на одну порцию.</p>
+                </div>
+                <div id="stoplist"></div>
+            </div>
+
+            <div class="card">
+                <div class="card-head">
+                    <h2>Горячие предложения</h2>
+                    <p class="hint">Что выгодно продать сейчас, чтобы продукты не пропали.</p>
+                </div>
+                <div id="offers"></div>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>
